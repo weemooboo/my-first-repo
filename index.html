@@ -15,49 +15,57 @@
     </div>
   </header>
 
-  <main class="max-w-5xl mx-auto px-4 py-8 grid grid-cols-1 md:grid-cols-3 gap-6">
-    <!-- 左側：會議室即時狀態 (佔 2 欄) -->
-    <section class="md:col-span-2 space-y-4">
-      <h2 class="text-lg font-semibold text-slate-700">會議室即時狀態</h2>
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <!-- 大會議室卡片 -->
-        <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200">
-          <div class="flex justify-between items-start">
-            <h3 class="font-bold text-lg">A 大會議室</h3>
-            <span class="text-xs font-medium bg-emerald-100 text-emerald-700 px-2.5 py-1 rounded-full">空閒中</span>
+<main class="max-w-5xl mx-auto px-4 py-8 grid grid-cols-1 md:grid-cols-3 gap-6">
+    <!-- 左側：會議室即時狀態 + 預約紀錄 (佔 2 欄) -->
+    <div class="md:col-span-2 space-y-6">
+      <section class="space-y-4">
+        <h2 class="text-lg font-semibold text-slate-700">會議室即時狀態</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200">
+            <div class="flex justify-between items-start">
+              <h3 class="font-bold text-lg">A 大會議室</h3>
+              <span class="text-xs font-medium bg-emerald-100 text-emerald-700 px-2.5 py-1 rounded-full">空閒中</span>
+            </div>
+            <p class="text-sm text-slate-500 mt-2">容納人數：16 人｜設備：投影機、視訊鏡頭</p>
           </div>
-          <p class="text-sm text-slate-500 mt-2">容納人數：16 人｜設備：投影機、視訊鏡頭</p>
-        </div>
 
-        <!-- 小會議室卡片 -->
-        <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200">
-          <div class="flex justify-between items-start">
-            <h3 class="font-bold text-lg">B 小會議室</h3>
-            <span class="text-xs font-medium bg-amber-100 text-amber-700 px-2.5 py-1 rounded-full">使用中</span>
+          <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200">
+            <div class="flex justify-between items-start">
+              <h3 class="font-bold text-lg">B 小會議室</h3>
+              <span class="text-xs font-medium bg-amber-100 text-amber-700 px-2.5 py-1 rounded-full">使用中</span>
+            </div>
+            <p class="text-sm text-slate-500 mt-2">容納人數：6 人｜設備：白板、液晶螢幕</p>
           </div>
-          <p class="text-sm text-slate-500 mt-2">容納人數：6 人｜設備：白板、液晶螢幕</p>
         </div>
-      </div>
-    </section>
+      </section>
+
+      <!-- 新增：預約紀錄清單 -->
+      <section class="bg-white p-6 rounded-xl shadow-sm border border-slate-200">
+        <h2 class="text-lg font-semibold text-slate-700 mb-3">近期預約紀錄</h2>
+        <ul id="booking-list" class="divide-y divide-slate-100 text-sm">
+          <li class="py-2.5 text-slate-400" id="empty-msg">目前尚無新增預約紀錄</li>
+        </ul>
+      </section>
+    </div>
 
     <!-- 右側：快速預約表單 (佔 1 欄) -->
-    <section class="bg-white p-6 rounded-xl shadow-sm border border-slate-200">
+    <section class="bg-white p-6 rounded-xl shadow-sm border border-slate-200 h-fit">
       <h2 class="text-lg font-semibold text-slate-700 mb-4">新增預約</h2>
       <form id="booking-form" class="space-y-4">
         <div>
           <label class="block text-sm font-medium mb-1">選擇會議室</label>
-          <select class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
-            <option value="room-a">A 大會議室 (16人)</option>
-            <option value="room-b">B 小會議室 (6人)</option>
+          <select id="room-select" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
+            <option value="A 大會議室">A 大會議室 (16人)</option>
+            <option value="B 小會議室">B 小會議室 (6人)</option>
           </select>
         </div>
         <div>
           <label class="block text-sm font-medium mb-1">預約日期</label>
-          <input type="date" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" required />
+          <input id="date-input" type="date" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" required />
         </div>
         <div>
           <label class="block text-sm font-medium mb-1">預約人 / 部門</label>
-          <input type="text" placeholder="例如：管理處 - 呂定豐" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" required />
+          <input id="user-input" type="text" placeholder="例如：管理處 - 呂定豐" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" required />
         </div>
         <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-medium py-2 rounded-lg transition">
           送出預約
@@ -65,5 +73,43 @@
       </form>
     </section>
   </main>
+
+  <script>
+    // 自動顯示今日日期
+    const today = new Date().toISOString().split('T')[0];
+    document.getElementById('current-date').textContent = today;
+    document.getElementById('date-input').value = today;
+
+    // 監聽表單送出事件
+    const form = document.getElementById('booking-form');
+    const list = document.getElementById('booking-list');
+
+    form.addEventListener('submit', function (e) {
+      e.preventDefault(); // 防止網頁重新整理
+
+      const room = document.getElementById('room-select').value;
+      const date = document.getElementById('date-input').value;
+      const user = document.getElementById('user-input').value;
+
+      // 移除「尚無紀錄」提示
+      const emptyMsg = document.getElementById('empty-msg');
+      if (emptyMsg) emptyMsg.remove();
+
+      // 建立新列表項目
+      const li = document.createElement('li');
+      li.className = 'py-3 flex justify-between items-center';
+      li.innerHTML = `
+        <div>
+          <span class="font-semibold text-blue-700">${room}</span>
+          <span class="text-slate-600 ml-2">${user}</span>
+        </div>
+        <span class="text-xs bg-slate-100 text-slate-600 px-2.5 py-1 rounded">${date}</span>
+      `;
+      list.prepend(li);
+
+      // 清空預約人欄位
+      document.getElementById('user-input').value = '';
+    });
+  </script>
 </body>
 </html>
