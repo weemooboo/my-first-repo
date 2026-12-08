@@ -39,11 +39,11 @@
         </div>
       </section>
 
-      <!-- 新增：預約紀錄清單 -->
+      <!-- 預約紀錄清單 -->
       <section class="bg-white p-6 rounded-xl shadow-sm border border-slate-200">
         <h2 class="text-lg font-semibold text-slate-700 mb-3">近期預約紀錄</h2>
         <ul id="booking-list" class="divide-y divide-slate-100 text-sm">
-          <li class="py-2.5 text-slate-400" id="empty-msg">目前尚無新增預約紀錄</li>
+          <li class="py-2.5 text-slate-400">目前尚無新增預約紀錄</li>
         </ul>
       </section>
     </div>
@@ -75,41 +75,70 @@
   </main>
 
   <script>
-    // 自動顯示今日日期
+    // 1. 自動顯示今日日期
     const today = new Date().toISOString().split('T')[0];
     document.getElementById('current-date').textContent = today;
     document.getElementById('date-input').value = today;
 
-    // 監聽表單送出事件
     const form = document.getElementById('booking-form');
     const list = document.getElementById('booking-list');
+    const STORAGE_KEY = 'meeting_room_bookings';
 
+    // 2. 從 localStorage 讀取已儲存的預約陣列
+    let bookings = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+
+    // 3. 渲染清單畫面函式
+    function renderBookings() {
+      list.innerHTML = '';
+      if (bookings.length === 0) {
+        list.innerHTML = '<li class="py-2.5 text-slate-400">目前尚無新增預約紀錄</li>';
+        return;
+      }
+
+      bookings.forEach((item, index) => {
+        const li = document.createElement('li');
+        li.className = 'py-3 flex justify-between items-center';
+        li.innerHTML = `
+          <div>
+            <span class="font-semibold text-blue-700">${item.room}</span>
+            <span class="text-slate-600 ml-2">${item.user}</span>
+          </div>
+          <div class="flex items-center gap-3">
+            <span class="text-xs bg-slate-100 text-slate-600 px-2.5 py-1 rounded">${item.date}</span>
+            <button onclick="deleteBooking(${index})" class="text-xs text-rose-500 hover:text-rose-700 font-medium">刪除</button>
+          </div>
+        `;
+        list.appendChild(li);
+      });
+    }
+
+    // 4. 儲存至 localStorage 並重繪畫面
+    function saveAndRender() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(bookings));
+      renderBookings();
+    }
+
+    // 5. 刪除指定預約紀錄
+    window.deleteBooking = function (index) {
+      bookings.splice(index, 1);
+      saveAndRender();
+    };
+
+    // 6. 監聽表單送出
     form.addEventListener('submit', function (e) {
-      e.preventDefault(); // 防止網頁重新整理
-
-      const room = document.getElementById('room-select').value;
-      const date = document.getElementById('date-input').value;
-      const user = document.getElementById('user-input').value;
-
-      // 移除「尚無紀錄」提示
-      const emptyMsg = document.getElementById('empty-msg');
-      if (emptyMsg) emptyMsg.remove();
-
-      // 建立新列表項目
-      const li = document.createElement('li');
-      li.className = 'py-3 flex justify-between items-center';
-      li.innerHTML = `
-        <div>
-          <span class="font-semibold text-blue-700">${room}</span>
-          <span class="text-slate-600 ml-2">${user}</span>
-        </div>
-        <span class="text-xs bg-slate-100 text-slate-600 px-2.5 py-1 rounded">${date}</span>
-      `;
-      list.prepend(li);
-
-      // 清空預約人欄位
+      e.preventDefault();
+      const newBooking = {
+        room: document.getElementById('room-select').value,
+        date: document.getElementById('date-input').value,
+        user: document.getElementById('user-input').value
+      };
+      bookings.unshift(newBooking);
+      saveAndRender();
       document.getElementById('user-input').value = '';
     });
+
+    // 網頁載入時先執行一次渲染
+    renderBookings();
   </script>
 </body>
 </html>
