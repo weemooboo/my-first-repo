@@ -1,1 +1,69 @@
-<h1>Meeting Room Management System</h1>
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>會議室管理系統 | Meeting Room Management</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-100 text-slate-800 min-h-screen">
+  <!-- 頂部導覽列 -->
+  <header class="bg-blue-700 text-white shadow">
+    <div class="max-w-5xl mx-auto px-4 py-4 flex justify-between items-center">
+      <h1 class="text-xl font-bold tracking-wide">🏢 會議室預約管理系統</h1>
+      <span id="current-date" class="text-sm bg-blue-800 px-3 py-1 rounded-full">2026/12/08</span>
+    </div>
+  </header>
+
+  <main class="max-w-5xl mx-auto px-4 py-8 grid grid-cols-1 md:grid-cols-3 gap-6">
+    <!-- 左側：會議室即時狀態 (佔 2 欄) -->
+    <section class="md:col-span-2 space-y-4">
+      <h2 class="text-lg font-semibold text-slate-700">會議室即時狀態</h2>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <!-- 大會議室卡片 -->
+        <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200">
+          <div class="flex justify-between items-start">
+            <h3 class="font-bold text-lg">A 大會議室</h3>
+            <span class="text-xs font-medium bg-emerald-100 text-emerald-700 px-2.5 py-1 rounded-full">空閒中</span>
+          </div>
+          <p class="text-sm text-slate-500 mt-2">容納人數：16 人｜設備：投影機、視訊鏡頭</p>
+        </div>
+
+        <!-- 小會議室卡片 -->
+        <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200">
+          <div class="flex justify-between items-start">
+            <h3 class="font-bold text-lg">B 小會議室</h3>
+            <span class="text-xs font-medium bg-amber-100 text-amber-700 px-2.5 py-1 rounded-full">使用中</span>
+          </div>
+          <p class="text-sm text-slate-500 mt-2">容納人數：6 人｜設備：白板、液晶螢幕</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 右側：快速預約表單 (佔 1 欄) -->
+    <section class="bg-white p-6 rounded-xl shadow-sm border border-slate-200">
+      <h2 class="text-lg font-semibold text-slate-700 mb-4">新增預約</h2>
+      <form id="booking-form" class="space-y-4">
+        <div>
+          <label class="block text-sm font-medium mb-1">選擇會議室</label>
+          <select class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
+            <option value="room-a">A 大會議室 (16人)</option>
+            <option value="room-b">B 小會議室 (6人)</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-sm font-medium mb-1">預約日期</label>
+          <input type="date" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" required />
+        </div>
+        <div>
+          <label class="block text-sm font-medium mb-1">預約人 / 部門</label>
+          <input type="text" placeholder="例如：管理處 - 呂定豐" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" required />
+        </div>
+        <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-medium py-2 rounded-lg transition">
+          送出預約
+        </button>
+      </form>
+    </section>
+  </main>
+</body>
+</html>
